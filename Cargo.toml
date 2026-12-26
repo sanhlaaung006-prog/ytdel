@@ -1,0 +1,10 @@
+[package]
+name = "ytdel"
+version = "0.1.0"
+edition = "2021"
+description = "ytdel - a yt-dlp recreation for studying. Offline-first, plugin-driven, zero dependencies."
+[[bin]]
+name = "ytdel"
+path = "src/main.rs"
+[profile.release]
+opt-level = 2
