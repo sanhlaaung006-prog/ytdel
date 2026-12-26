@@ -55,11 +55,13 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 # ---------------------------------------------------------------- build
 say "Building (first build on a phone can take a few minutes)"
+LOGDIR="${TMPDIR:-$HOME/.cache}"; mkdir -p "$LOGDIR" 2>/dev/null || LOGDIR="$HOME"
+BUILDLOG="$LOGDIR/ytdel-build.log"
 cd "$SRC" || die "cannot enter $SRC"
-if ! cargo build --release >/tmp/ytdel-build.log 2>&1; then
+if ! cargo build --release >"$BUILDLOG" 2>&1; then
   warn "normal build failed — retrying low-memory"
-  CARGO_PROFILE_RELEASE_LTO=false cargo build --release >>/tmp/ytdel-build.log 2>&1 \
-    || { tail -30 /tmp/ytdel-build.log; die "build failed (log: /tmp/ytdel-build.log)"; }
+  CARGO_PROFILE_RELEASE_LTO=false cargo build --release >>"$BUILDLOG" 2>&1 \
+    || { tail -30 "$BUILDLOG"; die "build failed (log: $BUILDLOG)"; }
 fi
 BIN="$SRC/target/release/ytdel"
 [ -x "$BIN" ] || die "binary missing after build"
